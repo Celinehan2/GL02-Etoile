@@ -1,1 +1,1 @@
-../TD6/command.js
+console.log("Hello World !")
