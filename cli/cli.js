@@ -1,4 +1,5 @@
-const cli = require("@caporal/core").default;
+import CLI from "@caporal/core";
+const cli = CLI.default;
 
 cli
     .version('')
@@ -7,17 +8,15 @@ cli
     // SPEC_1
     .command('importBP','Import and check if <file> is a valid BaseProspect file')
     .argument('<file>', 'The file to import')
-    .options('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
-    // Base ??
+    .option('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
-
+        importBaseProspect(args.file, 0, 0);
     })
 
     // SPEC_2
     .command('importVC','Import and check if <file> is a valid Vcard file')
     .argument('<file>', 'The file to import')
-    .options('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
-    // Base ??
+    .option('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
 
     })
@@ -68,4 +67,4 @@ cli
         
     })
 
-    
+cli.run(process.argv.slice(2));
