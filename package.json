@@ -5,6 +5,7 @@
   "main": "cli/cli.js",
   "author": "loris.vullion@utt.fr",
   "dependencies": {
-    "@caporal/core": "^2.0.7"
+    "@caporal/core": "^2.0.7",
+    "readline-sync": "^1.4.10"
   }
 }

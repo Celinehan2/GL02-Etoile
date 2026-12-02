@@ -1,5 +1,27 @@
 import CLI from "@caporal/core";
+import { Base } from "../model/Base.js";
+import fs from 'fs';
+
 const cli = CLI.default;
+
+// Initialize a base
+const base = new Base();
+
+try {
+    // Retrieve data from the persitent memory
+    const data = JSON.parse(fs.readFileSync('../formats/data.json')) ;
+
+    // If there is data updates the base
+    if (data) {
+        base.prospects = data.prospects
+        base.vcards = data.vcards
+    }
+} catch {
+    console.log('No memory');
+    
+}
+
+
 
 cli
     .version('')
@@ -10,40 +32,42 @@ cli
     .argument('<file>', 'The file to import')
     .option('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
-        importBaseProspect(args.file, 0, 0);
+        base.importBP(args.file,options)
+        
+        end()
     })
 
-    // SPEC_2
-    .command('importVC','Import and check if <file> is a valid Vcard file')
+    // SPEC_2 and 3
+    .command('importVC','Import VCard file as prospects')
     .argument('<file>', 'The file to import')
     .option('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
     .action(({args, options, logger}) => {
+        base.importVC(args.file, options)
 
-    })
-
-    // SPEC_3
-    .command('toBP','Transform the vCard data into the base Prospect structure')
-    .action(({args, options, logger}) => {
-
+        end()
     })
 
     // SPEC_4
     .command('checkDoubles','Check doubles in data')
     .action(({args, options, logger}) => {
+        base.checkDoubles()
 
+        end()
     })
 
     // SPEC_5
-    .command('deleteDoubles','Let user to choose which doubles to keep in data')
+    .command('chooseDoubles','Let user to choose which doubles to keep in data')
     .action(({args, options, logger}) => {
-        
+        base.chooseDoubles()
+        end()
     })
 
     // SPEC_6
     .command('exportBP','Create Base Prospect file with the data')
     .argument('<path>', 'The path to the file to export')
     .action(({args, options, logger}) => {
-        
+        base.createBP()
+        end()
     })
 
     // SPEC_7
@@ -52,12 +76,14 @@ cli
     // Find how to do actions with args for --domaine
     .action(({args, options, logger}) => {
         
+        end()
     })
 
     // SPEC_8
     .command('view','Display a synthesis of the different stats')
     .action(({args, options, logger}) => {
         
+        end()
     })
 
     // SPEC_9
@@ -65,6 +91,12 @@ cli
     .argument('<name>', 'The name of the company to follow the exchanges')
     .action(({args, options, logger}) => {
         
+        end()
     })
 
 cli.run(process.argv.slice(2));
+
+// Write in a JSON file for persitent memory
+function end() {
+    fs.writeFileSync('../formats/data.json', JSON.stringify(base))
+}
