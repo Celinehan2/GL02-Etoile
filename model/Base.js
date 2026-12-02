@@ -1,4 +1,5 @@
 import { importBaseProspect, checkDoubles, chooseDoubles } from "../services/services.js";
+import fs from 'fs';
 
 export class Base {
     constructor() {
@@ -6,9 +7,13 @@ export class Base {
         this.vcards = []
     }
 
+    // Import a BaseProspect file
     importBP(file, args) {
+
+        // Call function from service
         const statusCode = importBaseProspect(file, args, this);
 
+        // Change log depending of the status code
         if (statusCode == 0) {
             console.log('Importing BaseProspect file suceeded');
         } else if (statusCode == 2) {
@@ -30,15 +35,18 @@ export class Base {
     }
 
     chooseDoubles() {
+        // Get doubles and the list without doubles
         const result = this.checkDoubles()
 
+        // Split in two variable
         const newProspectsList = result[0]
         const doubles = result[1]
 
+        // Get double we chose
         const doubleToKeep = chooseDoubles(doubles)
 
+        // Rewrite the list of base 
         newProspectsList.push(doubleToKeep)
-
         this.prospects = [... newProspectsList]
     }
 
@@ -51,10 +59,13 @@ export class Base {
         const listDomains = []
         const listOfList = []
 
+        // For each prospects
         this.prospects.forEach(prospect => {
             
+            // If it's domain is in the list of domain
             if (listDomains.includes(prospect.domain)) {
 
+                // We add it in the right one
                 listDomains.forEach((domain, index) => {
                     if (domain == prospect.domain) {
                         listOfList[index].push(prospect)
@@ -62,6 +73,7 @@ export class Base {
                 })
 
             } else {
+                // Other wise we push it in another list and add it's domain in the list of domain
                 listDomains.push(prospect.domain)
                 listOfList.push([prospect])
             }
@@ -70,14 +82,24 @@ export class Base {
         return listOfList
     }
 
-    createBP() {
+    createBP(path) {
+
         let data = ''
 
-        this.sortByDomains().forEach(domain => {
+        const listSorted = this.sortByDomains()
+
+        console.dir(listSorted);
+    
+
+        // Sort by domains and for each domains
+       listSorted.forEach(domain => {
             
+            // Add prelude
             data += '### Domaine : ' + domain[0].domain;
 
-            domain.forEach(prospect => {                
+            // Add each prosects
+            domain.forEach(prospect => { 
+                               
                 data += `
 Nom : ${prospect.lastname}
 Prénom : ${prospect.name}
@@ -92,9 +114,11 @@ Remarque : ${prospect.remarque}`
             data += '\n'
         });
 
+        // Add the end tag
         data += 'END'
 
-        console.log(data);
-        
+        // console.log(data);
+
+        fs.writeFileSync(path, data)
     }
 }

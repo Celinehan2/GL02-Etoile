@@ -4,17 +4,23 @@ import reader from "readline-sync";
 
 // SPEC_1
 export function importBaseProspect(file, options, base) {
+
+    // Open file 
     const data = fs.readFileSync(file, 'utf8')
 
         let n = 0
+
+        // Spliting in multiples lines 
         const lines = data.split('\n')
 
         let domain = ''        
         let temp = {}
         lines.forEach((line) => {
 
+            // Split a line in a key and a value
             const tokens = line.split(':')
 
+            // Filling the temp accordingly
             switch (tokens[0].trim()) {
                 case '### Domaine':
                     domain = tokens[1].trim()
@@ -40,7 +46,9 @@ export function importBaseProspect(file, options, base) {
                 case 'Téléphone2':
                     temp.tel2 = tokens[1].trim()
                     break;
-                case 'Remarque':              
+                case 'Remarque':  
+                
+                    // Remarque is the end of the prospect so we add it to the base
                     temp.remarque = tokens[1].trim()
                     base.addProspect(new Prospect({...temp, domain:domain}))
                     
@@ -55,7 +63,6 @@ export function importBaseProspect(file, options, base) {
         console.log(n +' prospects got added to the base');
 
     return 0
-    // If option --strict stop function after first error
 }
 
 // SPEC_2 and 3
@@ -65,7 +72,6 @@ function importvCard(file, options) {
 
 // SPEC_4 - Check for doubles
 export function checkDoubles(prospects) {
-
 
     const doubles = []
 
@@ -108,30 +114,32 @@ export function checkDoubles(prospects) {
     return [newProspects, doubles]
 }
 
-// SPEC_5
+// SPEC_5 - Choose between doubles
 export function chooseDoubles(doubles) {
 
+    // List of the doubles we gonna keep
     const doubleToKeep = []
 
     doubles.forEach( double => {
 
         console.log('There is ' + double.length + ' doubles for ' + double[0].email);
-        
+
+        // Displaying every possibility
         double.forEach((p, index) => {
             console.log('['+(index+1)+'] : ');
             
             console.log(p);
         })
      
-        
+        // Ask for a choice
         let choice = 0;
-        console.log(double.length);
         
         while (!Number.isInteger(choice) || choice > double.length || choice <= 0) {
             const answer = reader.question("Choose which one you want to keep : ",{ hideEchoBack: false });
             choice = Number.parseInt(answer)              
         }
         console.log('You choose ' + choice);
+        // TO CHECK HERE
         doubleToKeep.push(double[choice-1])
     })
 
