@@ -1,7 +1,16 @@
+import fs from 'fs';
 
 // SPEC_1
-function importBaseProspect(file, options) {
+function importBaseProspect(file, options, base) {
+    fs.readFile(file, 'utf8', function (err,data) {
+        if (err) {
+            // Error code 2
+		    return 2;
+		}
 
+        console.log(data);
+        
+    })
     // If option --strict stop function after first error
 }
 
