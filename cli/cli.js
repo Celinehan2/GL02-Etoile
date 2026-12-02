@@ -66,7 +66,7 @@ cli
     .command('exportBP','Create Base Prospect file with the data')
     .argument('<path>', 'The path to the file to export')
     .action(({args, options, logger}) => {
-        base.createBP()
+        base.createBP(args.path)
         end()
     })
 
