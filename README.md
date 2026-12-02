@@ -1,0 +1,5 @@
+- author
+- license
+- description of the software
+- how it works + installation
+- changelog

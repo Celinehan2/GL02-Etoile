@@ -1,5 +1,10 @@
 {
+  "name": "GL02-etoile",
+  "version": "1.0.0",
+  "description": "",
+  "main": "cli/cli.js",
+  "author": "loris.vullion@utt.fr",
   "dependencies": {
-    
+    "@caporal/core": "^2.0.7"
   }
 }
