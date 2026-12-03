@@ -1,19 +1,1 @@
-### Domaine : Portiques de sécurité
-Nom : Duchemin
-Prénom : Frederic
-Entreprise : Staps
-Fonction : undefined
-Email : fduchemin@staps.eu
-Téléphone1 : 0977551712
-Téléphone2 : 0648751326
-Remarque : 12/09/24 - Prise de contact septembre 2024, non intéressé.
-### Domaine : undefined
-Nom : undefined
-Prénom : undefined
-Entreprise : undefined
-Fonction : undefined
-Email : undefined
-Téléphone1 : undefined
-Téléphone2 : undefined
-Remarque : undefined
 END

@@ -39,14 +39,18 @@ export class Base {
         const result = this.checkDoubles()
 
         // Split in two variable
-        const newProspectsList = result[0]
-        const doubles = result[1]
+        const newProspectsList = result[0] // This one contains the prospects without any doubles
+        const doubles = result[1] // This one is only the variables (it's a table so every same doubles are in a list)
 
-        // Get double we chose
+        // Choosing doubles
         const doubleToKeep = chooseDoubles(doubles)
 
-        // Rewrite the list of base 
-        newProspectsList.push(doubleToKeep)
+        // Add the ex-doubles to the list of clean one
+        doubleToKeep.forEach(p => {
+            newProspectsList.push(p)
+        })
+
+        // The list of base is the prospects
         this.prospects = [... newProspectsList]
     }
 
@@ -82,14 +86,12 @@ export class Base {
         return listOfList
     }
 
+    // Export in a created Base Prospects file
     createBP(path) {
 
         let data = ''
 
         const listSorted = this.sortByDomains()
-
-        console.dir(listSorted);
-    
 
         // Sort by domains and for each domains
        listSorted.forEach(domain => {
@@ -119,6 +121,12 @@ Remarque : ${prospect.remarque}`
 
         // console.log(data);
 
-        fs.writeFileSync(path, data)
+        try {
+            fs.writeFileSync(path, data)
+            console.log(this.prospects.length + ' prospects exported to ' + path +' !');
+        } catch (e) {
+            console.error('Impossible to export the prospects to ' + path + ' : ' + e);
+        }
+
     }
 }

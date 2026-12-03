@@ -138,17 +138,11 @@ export function chooseDoubles(doubles) {
             const answer = reader.question("Choose which one you want to keep : ",{ hideEchoBack: false });
             choice = Number.parseInt(answer)              
         }
-        console.log('You choose ' + choice);
-        // TO CHECK HERE
+        console.log('You choose to keep the n° ' + choice);
         doubleToKeep.push(double[choice-1])
     })
 
     return doubleToKeep
-}
-
-// SPEC_6
-function exportBaseProspect(path) {
-
 }
 
 // SPEC_7
