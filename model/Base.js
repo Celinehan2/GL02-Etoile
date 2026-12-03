@@ -129,4 +129,47 @@ Remarque : ${prospect.remarque}`
         }
 
     }
+
+    showHistory(name) {
+        
+        const prospectsFromCompany = []
+
+        
+        this.prospects.forEach(p => {
+
+            if ((p.company == name) && (p.date != null)) {
+
+                prospectsFromCompany.push(p)  
+                
+            }   
+        })
+
+
+
+        if (prospectsFromCompany.length < 1) {
+            console.log('No prospect for company name \'' + name + '\'');   
+            return
+        }
+
+
+        const listSorted =  prospectsFromCompany.sort((a,b) => {
+            
+            if (a.date < b.date) {
+                return -1
+            } else if (a.date >= b.date) {
+                return 1
+            }
+            return 0
+        })
+
+        console.log('CONTACTS HISTORY FOR '+name+' :');
+        
+        // Shows result
+        listSorted.forEach(p => {
+            
+            const date = p.date.getDate() +'/'+p.date.getMonth()+'/'+p.date.getFullYear()
+            console.log(date+'  '+p.name+' '+p.lastname+'   '+p.remarque);
+        })
+        
+    }
 }

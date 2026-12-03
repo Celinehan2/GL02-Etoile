@@ -10,4 +10,25 @@ export class Prospect {
      this.remarque = remarque
      this.domain = domain
     }
+
+    // Get date from remarque
+    get date() {
+
+        // Regex
+        const regex = /.*(\d\d\/\d\d\/\d\d).*$/
+
+        // Exec regex
+        const date = regex.exec(this.remarque)
+        
+        if (date != null) {
+            const ddmmyy = date[1].split('/')
+                        
+            // Return a date object by re arranging the date format
+            return new Date( '20'+ddmmyy[2], ddmmyy[1], ddmmyy[0]) 
+        } else {
+            return null
+        }
+
+    }
+
 }
