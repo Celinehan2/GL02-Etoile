@@ -4,6 +4,11 @@
 - how it works + installation
 - changelog
 
+How to launch the app :
+1. Made sure the node_modules are installed with the command : npm install
+2. Move to the cli/ directory
+3. Launch with the command : node cli.js <option>
+
 Structure :
 cli/ 
     - cli.js : contains the code of the cli program
