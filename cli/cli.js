@@ -1,6 +1,7 @@
 import CLI from "@caporal/core";
 import { Base } from "../model/Base.js";
 import fs from 'fs';
+import { Prospect } from "../model/Prospect.js";
 
 const cli = CLI.default;
 
@@ -13,7 +14,11 @@ try {
 
     // If there is data updates the base
     if (data) {
-        base.prospects = data.prospects
+
+        data.prospects.forEach(p => {
+            base.prospects.push(new Prospect(p))
+        });
+
         base.vcards = data.vcards
     }
 } catch {
@@ -37,7 +42,7 @@ cli
         end()
     })
 
-    // SPEC_2 and 3
+    // SPEC_2 and 3 TODO
     .command('importVC','Import VCard file as prospects')
     .argument('<file>', 'The file to import')
     .option('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })
@@ -70,7 +75,7 @@ cli
         end()
     })
 
-    // SPEC_7
+    // SPEC_7 
     .command('exportVC','Create vCard file with the data')
     .argument('<path>', 'The path to the file to export')
     // Find how to do actions with args for --domaine
@@ -90,7 +95,7 @@ cli
     .command('history','Display a history of the different exchanges')
     .argument('<name>', 'The name of the company to follow the exchanges')
     .action(({args, options, logger}) => {
-        
+        base.showHistory(args.name)
         end()
     })
 
