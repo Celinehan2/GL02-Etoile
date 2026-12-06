@@ -1,4 +1,5 @@
 import fs from 'fs';
+import crypto from 'crypto';
 import { Prospect } from '../model/Prospect.js';
 import reader from "readline-sync";
 
@@ -350,8 +351,123 @@ export function chooseDoubles(doubles) {
 }
 
 // SPEC_7
-function exportvCard(domains, path) {
+// Escape a text for a vCard value
+function escapeVCard(text) {
+    return (text || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+}
 
+// Cut a line longer than 75 bytes (the next lines begin with a space)
+function foldLine(line) {
+    let result = ''
+    let current = ''
+    let size = 0
+
+    for (const char of line) {
+        const bytes = Buffer.byteLength(char)
+
+        if (size + bytes > 75) {
+            result += current + '\r\n '
+            current = char
+            size = 1 + bytes
+        } else {
+            current += char
+            size += bytes
+        }
+    }
+
+    return result + current
+}
+
+// Stable identifier (UUID v5) made from a text
+function uuidV5(text) {
+    const hash = crypto.createHash('sha1').update(Buffer.from('6ba7b8109dad11d180b400c04fd430c8', 'hex')).update(text, 'utf8').digest()
+    hash[6] = (hash[6] & 0x0f) | 0x50
+    hash[8] = (hash[8] & 0x3f) | 0x80
+    const hex = hash.subarray(0, 16).toString('hex')
+
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20)
+}
+
+// Most recent date of the remarque, written like a REV (empty if no date)
+function lastDate(remarque) {
+    const regex = /(\d\d)\/(\d\d)\/(\d{4}|\d\d)/g
+    let last = ''
+    let found
+
+    while ((found = regex.exec(remarque || '')) != null) {
+        const year = found[3].length == 2 ? '20' + found[3] : found[3]
+
+        // Date that doesn't exist
+        if (found[2] < 1 || found[2] > 12 || found[1] < 1 || found[1] > 31) {
+            continue
+        }
+
+        if (year + found[2] + found[1] > last) {
+            last = year + found[2] + found[1]
+        }
+    }
+
+    return last == '' ? '' : last + 'T000000Z'
+}
+
+// Returns 0 if ok, 2 if the file can't be written, 3 if unknown domain or no prospect
+export function exportvCard(prospects, domains, path) {
+
+    // Domains are compared without case nor accents
+    const wanted = domains.map(domain => normTxt(domain))
+
+    // A domain without any prospect is unknown
+    const unknown = domains.filter(domain => !prospects.some(p => normTxt(p.domain) == normTxt(domain)))
+    if (unknown.length > 0) {
+        console.error('No prospect for the domain(s) : ' + unknown.join(', '));
+        return 3
+    }
+
+    const selected = prospects.filter(p => wanted.includes(normTxt(p.domain)) && p.lastname != '')
+    if (selected.length == 0) {
+        return 3
+    }
+
+    let data = ''
+
+    selected.forEach(p => {
+
+        // Same key as the doubles : the email if there is one, otherwise name, firstname and company
+        const key = normMail(p.email) != '' ? 'm:' + normMail(p.email) : 'n:' + normTxt(p.lastname) + '|' + normTxt(p.name) + '|' + normTxt(p.company)
+
+        const card = ['BEGIN:VCARD', 'VERSION:4.0']
+        card.push('FN:' + escapeVCard((p.name + ' ' + p.lastname).trim()))
+        card.push('N:' + escapeVCard(p.lastname) + ';' + escapeVCard(p.name) + ';;;')
+
+        if (p.company) card.push('ORG:' + escapeVCard(p.company))
+        if (p.fonction) card.push('TITLE:' + escapeVCard(p.fonction))
+        if (p.email) card.push('EMAIL:' + escapeVCard(p.email))
+        if (p.tel1) card.push('TEL;VALUE=text;TYPE=voice:' + escapeVCard(p.tel1))
+        if (p.tel2) card.push('TEL;VALUE=text;TYPE=voice:' + escapeVCard(p.tel2))
+        if (p.remarque) card.push('NOTE:' + escapeVCard(p.remarque.replace(/;\s*(?=\d\d\/\d\d\/\d\d)/g, '\n')))
+
+        card.push('CATEGORIES:' + escapeVCard(p.domain))
+
+        if (lastDate(p.remarque) != '') card.push('REV:' + lastDate(p.remarque))
+
+        card.push('UID:urn:uuid:' + uuidV5(key))
+        card.push('END:VCARD')
+
+        card.forEach(line => {
+            data += foldLine(line) + '\r\n'
+        })
+    })
+
+    try {
+        fs.writeFileSync(path, data, 'utf8')
+    } catch (e) {
+        console.error('Impossible to export the prospects to ' + path + ' : ' + e);
+        return 2
+    }
+
+    console.log(selected.length + ' prospects exported to ' + path + ' !');
+
+    return 0
 }
 
 // SPEC_9

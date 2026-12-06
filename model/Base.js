@@ -1,4 +1,4 @@
-import { importBaseProspect, importvCard, checkDoubles, chooseDoubles } from "../services/services.js";
+import { importBaseProspect, importvCard, exportvCard, checkDoubles, chooseDoubles } from "../services/services.js";
 import fs from 'fs';
 
 export class Base {
@@ -34,6 +34,18 @@ export class Base {
             console.error('Couldn\'t import vCard file, error when opening the file');
         } else {
             console.error('Couldn\'t import vCard file, error on syntaxe');
+        }
+    }
+
+    // Export the prospects of the domains in a created vCard file
+    exportVC(path, domains) {
+
+        const statusCode = exportvCard(this.prospects, domains, path);
+
+        if (statusCode == 3) {
+            console.error('Couldn\'t export vCard file, unknown domain or no prospect for it');
+        } else if (statusCode == 2) {
+            console.error('Couldn\'t export vCard file, error when writing the file');
         }
     }
 

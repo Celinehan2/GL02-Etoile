@@ -78,9 +78,10 @@ cli
     // SPEC_7 
     .command('exportVC','Create vCard file with the data')
     .argument('<path>', 'The path to the file to export')
-    // Find how to do actions with args for --domaine
+    .option('-d, --domaine <domaines>', 'The domains to export, separated by a comma', { validator : cli.ARRAY, required: true })
     .action(({args, options, logger}) => {
-        
+        base.exportVC(args.path, options.domaine)
+
         end()
     })
 
