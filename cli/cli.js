@@ -12,9 +12,10 @@ try {
     // Retrieve data from the persitent memory
     const data = JSON.parse(fs.readFileSync('../formats/data.json')) ;
 
-    // If there is data updates the base
+    // If there is data, update the base
     if (data) {
 
+        // For each prospects-like object found, push a new Prospect in the base
         data.prospects.forEach(p => {
             base.prospects.push(new Prospect(p))
         });
@@ -22,8 +23,7 @@ try {
         base.vcards = data.vcards
     }
 } catch {
-    console.log('No memory');
-    
+    console.log('No memory found to retrieve.');
 }
 
 

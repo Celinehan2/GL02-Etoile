@@ -5,6 +5,10 @@ import reader from "readline-sync";
 // SPEC_1
 export function importBaseProspect(file, options, base) {
 
+    if (!file.name.includes('.bp')) {
+        return 2
+    }
+
     // Open file 
     const data = fs.readFileSync(file, 'utf8')
 
