@@ -1,4 +1,4 @@
-import { importBaseProspect, checkDoubles, chooseDoubles } from "../services/services.js";
+import { importBaseProspect, importvCard, checkDoubles, chooseDoubles } from "../services/services.js";
 import fs from 'fs';
 
 export class Base {
@@ -23,8 +23,18 @@ export class Base {
         }
     }
 
+    // Import a vCard file as prospects
     importVC(file, args) {
 
+        const statusCode = importvCard(file, args, this);
+
+        if (statusCode == 0) {
+            console.log('Importing vCard file suceeded');
+        } else if (statusCode == 2) {
+            console.error('Couldn\'t import vCard file, error when opening the file');
+        } else {
+            console.error('Couldn\'t import vCard file, error on syntaxe');
+        }
     }
 
     checkDoubles() {

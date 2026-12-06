@@ -1,0 +1,19 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Balin;Noemie;;;
+FN:Noemie Balin
+ORG:infoTel
+TITLE:Manager
+EMAIL;TYPE=WORK:n.balin@infotel.fr
+TEL;TYPE=WORK:0325487612
+TEL;TYPE=CELL:0611223344
+NOTE:12/09/24 - Prise de contact\, non intéressé.
+CATEGORIES:Permanence Téléphonique
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jean Dupont
+ORG:Acme;Sales
+EMAIL:jean@acme.fr
+TEL:tel:+33100000000
+END:VCARD

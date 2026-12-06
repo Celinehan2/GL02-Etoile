@@ -66,8 +66,110 @@ export function importBaseProspect(file, options, base) {
 }
 
 // SPEC_2 and 3
-function importvCard(file, options) {
+export function importvCard(file, options, base) {
 
+    // Open file
+    let data
+    try {
+        data = fs.readFileSync(file, 'utf8')
+    } catch (e) {
+        return 2
+    }
+
+    let n = 0
+
+    // Unfolding the long lines and spliting in multiples lines
+    const lines = data.replace(/\r/g, '').replace(/\n[ \t]/g, '').split('\n')
+
+    let temp = null
+    let tels = []
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim()
+
+        // Empty line
+        if (line == '') {
+            continue
+        }
+
+        // Split a line in a key (with its parameters) and a value
+        const index = line.indexOf(':')
+        // (the group prefix like item1. is removed)
+        const key = line.slice(0, index).split(';')[0].split('.').pop().toUpperCase()
+        const value = line.slice(index + 1).trim()
+
+        // Line without a key
+        if (index == -1) {
+            if (options.strict) {
+                return 3
+            }
+            continue
+        }
+
+        // Data outside of a card
+        if (temp == null && key != 'BEGIN') {
+            if (options.strict) {
+                return 3
+            }
+            continue
+        }
+
+        // Filling the temp accordingly
+        switch (key) {
+            case 'BEGIN':
+                temp = { name: '', lastname: '', company: '', fonction: '', email: '', remarque: '', domain: '' }
+                tels = []
+                break;
+            case 'N':
+                // Lastname;Firstname;...
+                temp.lastname = value.split(';')[0].trim()
+                temp.name = (value.split(';')[1] || '').trim()
+                break;
+            case 'FN':
+                // Only used if there is no N
+                if (!temp.lastname && !temp.name) {
+                    const names = value.split(' ')
+                    temp.lastname = names.pop()
+                    temp.name = names.join(' ')
+                }
+                break;
+            case 'ORG':
+                temp.company = value.split(';')[0].trim()
+                break;
+            case 'TITLE':
+                temp.fonction = value
+                break;
+            case 'EMAIL':
+                if (temp.email == '') {
+                    temp.email = value
+                }
+                break;
+            case 'TEL':
+                tels.push(value.replace('tel:', ''))
+                break;
+            case 'NOTE':
+                temp.remarque = value.replace(/\\n/gi, ' ').replace(/\\([,;])/g, '$1')
+                break;
+            case 'CATEGORIES':
+                // The first category is the domain
+                temp.domain = value.split(',')[0].trim()
+                break;
+            case 'END':
+                // END is the end of the prospect so we add it to the base
+                base.addProspect(new Prospect({...temp, tel1: tels[0] || '', tel2: tels[1] || ''}))
+
+                console.log('Prospect added to the base');
+                n+=1
+                temp = null
+                break;
+            default:
+                break;
+        }
+    }
+
+    console.log(n +' prospects got added to the base');
+
+    return 0
 }
 
 // SPEC_4 - Check for doubles
