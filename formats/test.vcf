@@ -4,16 +4,32 @@ N:Balin;Noemie;;;
 FN:Noemie Balin
 ORG:infoTel
 TITLE:Manager
-EMAIL;TYPE=WORK:n.balin@infotel.fr
-TEL;TYPE=WORK:0325487612
-TEL;TYPE=CELL:0611223344
-NOTE:12/09/24 - Prise de contact\, non intéressé.
+EMAIL;TYPE=HOME:noemie.perso@gmail.com
+EMAIL;TYPE=WORK:N.Balin@infotel.fr
+TEL;TYPE=WORK:+33 3 25 48 76 12
+TEL;TYPE=CELL:06 11 22 33 44
+TEL;TYPE=HOME:0611223344
+NOTE:12/09/24 - Prise de contact\, non intéressé.\n03/11/25 - Relance
 CATEGORIES:Permanence Téléphonique
 END:VCARD
 BEGIN:VCARD
 VERSION:3.0
 FN:Jean Dupont
-ORG:Acme;Sales
-EMAIL:jean@acme.fr
+ORG:Alarmes Sud;Sales
+ROLE:Commercial
+EMAIL:jean@alarmes-sud.fr
 TEL:tel:+33100000000
+CATEGORIES:portiques de securite
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Mamie;Ginette;;;
+FN:Ginette Mamie
+TEL:0600000000
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:;;;;
+EMAIL:inconnu@x.fr
+CATEGORIES:Comptabilité Et Gestion
 END:VCARD

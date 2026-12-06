@@ -65,6 +65,51 @@ export function importBaseProspect(file, options, base) {
     return 0
 }
 
+// Clean a text to compare it : lowercase, no accents, no dash, no extra spaces
+export function normTxt(text) {
+    return (text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/-/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+// Lowercase an email, empty if the format is wrong
+export function normMail(email) {
+    const mail = (email || '').trim().toLowerCase()
+    return /^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(mail) ? mail : ''
+}
+
+// Keep only the digits and the +, french prefix becomes 0, empty if too short
+export function normTel(tel) {
+    let result = (tel || '').replace(/[^\d+]/g, '')
+    result = result.replace(/^(\+33|0033)/, '0')
+    return result.replace(/\D/g, '').length < 6 ? '' : result
+}
+
+// Split a vCard value on a separator (not the escaped ones) and remove the escapes
+function splitVCard(value, separator) {
+    const parts = []
+    let current = ''
+
+    for (let i = 0; i < value.length; i++) {
+        if (value[i] == '\\' && i + 1 < value.length) {
+            // Escaped character : \n is a new line, the others are the character itself
+            current += (value[i + 1] == 'n' || value[i + 1] == 'N') ? '\n' : value[i + 1]
+            i++
+        } else if (value[i] == separator) {
+            parts.push(current.trim())
+            current = ''
+        } else {
+            current += value[i]
+        }
+    }
+    parts.push(current.trim())
+
+    return parts
+}
+
+// Two prospects with the exact same data
+function sameProspect(p1, p2) {
+    return ['name', 'lastname', 'company', 'fonction', 'email', 'tel1', 'tel2', 'remarque', 'domain'].every(key => p1[key] == p2[key])
+}
+
 // SPEC_2 and 3
 export function importvCard(file, options, base) {
 
@@ -77,12 +122,17 @@ export function importvCard(file, options, base) {
     }
 
     let n = 0
+    let cards = 0
+    let ignored = 0
+    let personal = 0
+    let already = 0
 
     // Unfolding the long lines and spliting in multiples lines
     const lines = data.replace(/\r/g, '').replace(/\n[ \t]/g, '').split('\n')
 
     let temp = null
     let tels = []
+    let workEmail = false
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim()
@@ -92,19 +142,20 @@ export function importvCard(file, options, base) {
             continue
         }
 
-        // Split a line in a key (with its parameters) and a value
-        const index = line.indexOf(':')
-        // (the group prefix like item1. is removed)
-        const key = line.slice(0, index).split(';')[0].split('.').pop().toUpperCase()
-        const value = line.slice(index + 1).trim()
-
         // Line without a key
+        const index = line.indexOf(':')
         if (index == -1) {
             if (options.strict) {
                 return 3
             }
             continue
         }
+
+        // Split a line in a key (with its parameters) and a value
+        const head = line.slice(0, index).toUpperCase()
+        // (the group prefix like item1. is removed)
+        const key = head.split(';')[0].split('.').pop()
+        const value = line.slice(index + 1).trim()
 
         // Data outside of a card
         if (temp == null && key != 'BEGIN') {
@@ -119,47 +170,92 @@ export function importvCard(file, options, base) {
             case 'BEGIN':
                 temp = { name: '', lastname: '', company: '', fonction: '', email: '', remarque: '', domain: '' }
                 tels = []
+                workEmail = false
+                cards += 1
                 break;
             case 'N':
                 // Lastname;Firstname;...
-                temp.lastname = value.split(';')[0].trim()
-                temp.name = (value.split(';')[1] || '').trim()
+                temp.lastname = splitVCard(value, ';')[0]
+                temp.name = splitVCard(value, ';')[1] || ''
                 break;
             case 'FN':
                 // Only used if there is no N
                 if (!temp.lastname && !temp.name) {
-                    const names = value.split(' ')
+                    const names = splitVCard(value, ';')[0].split(' ')
                     temp.lastname = names.pop()
                     temp.name = names.join(' ')
                 }
                 break;
             case 'ORG':
-                temp.company = value.split(';')[0].trim()
+                temp.company = splitVCard(value, ';')[0]
                 break;
             case 'TITLE':
-                temp.fonction = value
+                temp.fonction = splitVCard(value, ';')[0]
+                break;
+            case 'ROLE':
+                // Only used if there is no TITLE
+                if (temp.fonction == '') {
+                    temp.fonction = splitVCard(value, ';')[0]
+                }
                 break;
             case 'EMAIL':
-                if (temp.email == '') {
-                    temp.email = value
+                // The first one, but the work one has priority
+                if (temp.email == '' || (head.includes('WORK') && !workEmail)) {
+                    temp.email = normMail(value)
+                    workEmail = head.includes('WORK')
                 }
                 break;
             case 'TEL':
-                tels.push(value.replace('tel:', ''))
+                // The two first different ones
+                if (normTel(value.replace('tel:', '')) != '' && !tels.includes(normTel(value.replace('tel:', ''))) && tels.length < 2) {
+                    tels.push(normTel(value.replace('tel:', '')))
+                }
                 break;
             case 'NOTE':
-                temp.remarque = value.replace(/\\n/gi, ' ').replace(/\\([,;])/g, '$1')
+                // ; becomes , and a new line before a date becomes ; (other new lines become a space)
+                temp.remarque = value.replace(/\\?;/g, ',').replace(/\\,/g, ',')
+                    .replace(/\\n\s*(?=\d\d\/\d\d\/\d\d)/gi, '; ').replace(/\\n/gi, ' ')
+                    .replace(/\\\\/g, '\\').trim()
                 break;
             case 'CATEGORIES':
                 // The first category is the domain
-                temp.domain = value.split(',')[0].trim()
+                temp.domain = splitVCard(value, ',')[0]
                 break;
             case 'END':
-                // END is the end of the prospect so we add it to the base
-                base.addProspect(new Prospect({...temp, tel1: tels[0] || '', tel2: tels[1] || ''}))
+                // END is the end of the prospect so we check it, and add it to the base
+                if (temp.lastname == '') {
+                    console.log('Warning : card ' + cards + ' ignored, no name');
+                    ignored += 1
+                } else if (temp.email == '' && tels.length == 0) {
+                    console.log('Warning : card ' + cards + ' ignored, no email nor phone');
+                    ignored += 1
+                } else {
+                    // The domain is the same as one of the base even if the case or the accents are different
+                    const sameDomain = base.prospects.find(p => normTxt(p.domain) == normTxt(temp.domain))
+                    if (sameDomain != undefined) {
+                        temp.domain = sameDomain.domain
+                    }
 
-                console.log('Prospect added to the base');
-                n+=1
+                    const prospect = new Prospect({...temp, tel1: tels[0] || '', tel2: tels[1] || ''})
+
+                    if (temp.domain == '') {
+                        // Without domain it's a personal contact
+                        personal += 1
+                    } else if (base.prospects.some(p => sameProspect(p, prospect))) {
+                        // Already in the base so importing twice doesn't create doubles
+                        already += 1
+                    } else {
+                        base.addProspect(prospect)
+
+                        console.log('Prospect added to the base');
+                        n+=1
+                    }
+                }
+
+                // In strict mode the first corrupted card stops the import
+                if (options.strict && ignored > 0) {
+                    return 3
+                }
                 temp = null
                 break;
             default:
@@ -167,7 +263,13 @@ export function importvCard(file, options, base) {
         }
     }
 
+    // No card at all
+    if (cards == 0) {
+        return 3
+    }
+
     console.log(n +' prospects got added to the base');
+    console.log(ignored + ' cards ignored, ' + personal + ' personal contacts ignored, ' + already + ' already in the base');
 
     return 0
 }
