@@ -152,6 +152,39 @@ Remarque : ${prospect.remarque}`
 
     }
 
+    // Display the number of prospects by domain
+    showStats() {
+
+        if (this.prospects.length < 1) {
+            console.log('The base is empty, no stats to show');
+            return 3
+        }
+
+        const listSorted = this.sortByDomains()
+
+        // Biggest domains first
+        listSorted.sort((a, b) => b.length - a.length)
+
+        const biggest = listSorted[0].length
+        const longestName = Math.max(...listSorted.map(domain => (domain[0].domain || '(no domain)').length))
+
+        console.log('PROSPECTS BY DOMAIN :');
+
+        listSorted.forEach(domain => {
+
+            const name = domain[0].domain || '(no domain)'
+            const percent = Math.round(domain.length * 100 / this.prospects.length)
+            const bar = '#'.repeat(Math.max(1, Math.round(domain.length * 30 / biggest)))
+
+            console.log(name.padEnd(longestName) + '  ' + bar.padEnd(30) + '  ' + String(domain.length).padStart(3) + '  (' + percent + '%)');
+        })
+
+        console.log('TOTAL : ' + this.prospects.length + ' prospects in ' + listSorted.length + ' domains');
+        console.log('BIGGEST DOMAIN : ' + (listSorted[0][0].domain || '(no domain)') + ' (' + biggest + ')');
+
+        return 0
+    }
+
     showHistory(name) {
         
         const prospectsFromCompany = []

@@ -88,7 +88,8 @@ cli
     // SPEC_8
     .command('view','Display a synthesis of the different stats')
     .action(({args, options, logger}) => {
-        
+        base.showStats()
+
         end()
     })
 
