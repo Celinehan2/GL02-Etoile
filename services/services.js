@@ -208,8 +208,10 @@ export function importvCard(file, options, base) {
                 break;
             case 'TEL':
                 // The two first different ones
-                if (normTel(value.replace('tel:', '')) != '' && !tels.includes(normTel(value.replace('tel:', ''))) && tels.length < 2) {
-                    tels.push(normTel(value.replace('tel:', '')))
+                const tel = normTel(value.replace('tel:', ''))
+
+                if (tel != '' && !tels.includes(tel) && tels.length < 2) {
+                    tels.push(tel)
                 }
                 break;
             case 'NOTE':
@@ -270,7 +272,7 @@ export function importvCard(file, options, base) {
     }
 
     console.log(n +' prospects got added to the base');
-    console.log(ignored + ' cards ignored, ' + personal + ' personal contacts ignored, ' + already + ' already in the base');
+    console.log(ignored + ' corrupted cards ignored, ' + personal + ' personal contacts (no domain) ignored, ' + already + ' already in the base');
 
     return 0
 }
@@ -425,6 +427,7 @@ export function exportvCard(prospects, domains, path) {
 
     const selected = prospects.filter(p => wanted.includes(normTxt(p.domain)) && p.lastname != '')
     if (selected.length == 0) {
+        console.error('No prospect to export for these domains');
         return 3
     }
 
@@ -448,7 +451,8 @@ export function exportvCard(prospects, domains, path) {
 
         card.push('CATEGORIES:' + escapeVCard(p.domain))
 
-        if (lastDate(p.remarque) != '') card.push('REV:' + lastDate(p.remarque))
+        const rev = lastDate(p.remarque)
+        if (rev != '') card.push('REV:' + rev)
 
         card.push('UID:urn:uuid:' + uuidV5(key))
         card.push('END:VCARD')
