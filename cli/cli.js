@@ -42,7 +42,7 @@ cli
         end()
     })
 
-    // SPEC_2 and 3 TODO
+    // SPEC_2 and 3 
     .command('importVC','Import VCard file as prospects')
     .argument('<file>', 'The file to import')
     .option('-s, --strict', 'Stop the import if error instead of ignoring the lines', { validator : cli.BOOLEAN, default: false })

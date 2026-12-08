@@ -192,7 +192,7 @@ Remarque : ${prospect.remarque}`
         
         this.prospects.forEach(p => {
 
-            if ((p.company == name) && (p.date != null)) {
+            if (p.company == name) {
 
                 prospectsFromCompany.push(p)  
                 
@@ -208,7 +208,14 @@ Remarque : ${prospect.remarque}`
 
 
         const listSorted =  prospectsFromCompany.sort((a,b) => {
-            
+            if (a.date == null) {
+                return -1
+            }
+
+            if (b.date == null) {
+                return 1
+            }
+
             if (a.date < b.date) {
                 return -1
             } else if (a.date >= b.date) {
@@ -222,8 +229,8 @@ Remarque : ${prospect.remarque}`
         // Shows result
         listSorted.forEach(p => {
             
-            const date = p.date.getDate() +'/'+p.date.getMonth()+'/'+p.date.getFullYear()
-            console.log(date+'  '+p.name+' '+p.lastname+'   '+p.remarque);
+            const date = p.date ? p.date.getDate() +'/'+p.date.getMonth()+'/'+p.date.getFullYear() : 'Pas de date'
+            console.log('['+date+']  '+p.name+' '+p.lastname+'   '+(p.remarque == '' ? 'Pas de remarque' : p.remarque));
         })
         
     }

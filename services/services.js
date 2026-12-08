@@ -6,7 +6,7 @@ import reader from "readline-sync";
 // SPEC_1
 export function importBaseProspect(file, options, base) {
 
-    if (!file.name.includes('.bp')) {
+    if (!file.includes('.bp')) {
         return 2
     }
 
@@ -476,9 +476,4 @@ export function exportvCard(prospects, domains, path) {
     console.log(selected.length + ' prospects exported to ' + path + ' !');
 
     return 0
-}
-
-// SPEC_9
-function chronologicalView(name) {
-
 }
